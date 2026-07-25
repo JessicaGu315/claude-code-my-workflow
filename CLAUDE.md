@@ -5,8 +5,8 @@
      Keep this file under ~150 lines — Claude loads it every session.
      See the guide at docs/workflow-guide.html for full documentation. -->
 
-**Project:** [YOUR PROJECT NAME]
-**Institution:** [YOUR INSTITUTION]
+**Project:** Reddit AI-Ban Policy: Causal Effects on User Engagement
+**Institution:** University of Illinois Urbana-Champaign
 **Branch:** main
 
 ---
@@ -14,8 +14,8 @@
 ## Core Principles
 
 - **Plan first** -- enter plan mode before non-trivial tasks; save plans to `quality_reports/plans/`
-- **Verify after** -- compile/render and confirm output at the end of every task
-- **Single source of truth** -- Beamer `.tex` is authoritative; Quarto `.qmd` derives from it
+- **Verify after** -- run/render and confirm output at the end of every task
+- **Single source of truth** -- `scripts/R/` produces every reported number; the manuscript never hand-edits a result (see `replication-protocol.md`'s `passport.yaml` claims-provenance chain)
 - **Quality gates** -- nothing ships below 80/100
 - **[LEARN] tags** -- when corrected, save `[LEARN:category] wrong → right` to [MEMORY.md](MEMORY.md)
 
@@ -26,25 +26,47 @@ Cross-session context lives in [MEMORY.md](MEMORY.md); past plans, specs, and se
 ## Folder Structure
 
 ```
-[YOUR-PROJECT]/
+my-project/
 ├── CLAUDE.MD                    # This file
 ├── .claude/                     # Rules, skills, agents, hooks
-├── Bibliography_base.bib        # Centralized bibliography
-├── Figures/                     # Figures and images
-├── Preambles/header.tex         # LaTeX headers
-├── Slides/                      # Beamer .tex files
-├── Quarto/                      # RevealJS .qmd files + theme
-├── docs/                        # GitHub Pages (auto-generated)
-├── scripts/                     # Utility scripts + R code
-├── quality_reports/             # Plans, session logs, merge reports, decision records
-├── explorations/                # Research sandbox (see rules)
-├── templates/                   # Session log, quality report templates
-└── master_supporting_docs/      # Papers and existing slides
+├── scripts/R/                   # DiD analysis pipeline (00_run_all.R … 05_figures.R)
+├── explorations/                # Research sandbox for alternative specs/estimators (see rules)
+├── quality_reports/              # Plans, specs, session logs, passports, merge reports
+├── templates/                   # Session log, quality report, passport, journal-profile templates
+├── Bibliography_base.bib        # (dormant — Beamer/Quarto scaffolding, unused by this project)
+├── Figures/                     # (dormant — same)
+├── Preambles/header.tex         # (dormant — same)
+├── Slides/                      # (dormant — same)
+├── Quarto/                      # (dormant — same)
+├── docs/                        # (dormant — same)
+└── master_supporting_docs/      # (dormant — same)
 ```
+
+The seven folders marked "dormant" are unused Beamer/Quarto lecture-slide scaffolding inherited from the template fork. Left in place (nothing deleted) but not part of this project's active workflow.
 
 ---
 
 ## Commands
+
+```bash
+# Run the full DiD analysis pipeline
+Rscript scripts/R/00_run_all.R
+
+# Quality score (R scripts)
+python scripts/quality_score.py scripts/R/03_analyze.R
+
+# Numeric-claims audit (manuscript vs. scripts/R/_outputs/)
+# — see /audit-reproducibility
+
+# One-time: activate the pre-commit quality gate
+./scripts/install-hooks.sh
+
+# Nightly reproducibility-drift check
+./scripts/nightly-repro-check.sh
+```
+
+<details>
+<summary>Legacy (slide-deck) commands — inactive for this project</summary>
 
 ```bash
 # LaTeX (3-pass, XeLaTeX only)
@@ -56,17 +78,11 @@ TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
 # Deploy Quarto to GitHub Pages
 ./scripts/sync_to_docs.sh LectureN
 
-# Quality score
-python scripts/quality_score.py Quarto/file.qmd
-
 # Palette sync (LaTeX ↔ SCSS)
 ./scripts/check-palette-sync.sh
-
-# Surface-count sync (README ↔ CLAUDE.md ↔ guide ↔ landing page)
-./scripts/check-surface-sync.sh
 ```
 
-**Palette contract:** color names in `Preambles/header.tex` must match SCSS variables in `Quarto/theme-template.scss`. See [`Preambles/README.md`](Preambles/README.md).
+</details>
 
 ---
 
@@ -86,40 +102,32 @@ Enforced by `/commit` (halts + asks for override) **and** — once you run `./sc
 
 The full table of all skills lives in [README.md](README.md#skills-claudeskills). Most-used, by workflow:
 
-- **Slides / teaching:** `/create-lecture` `/compile-latex` `/deploy` `/qa-quarto` `/slide-excellence` `/syllabus` `/teach-from-paper` `/scaffold-exercises`
-- **Papers / review:** `/review-paper` (`--peer`) `/seven-pass-review` `/respond-to-referees` `/verify-claims` `/proofread` `/humanize` `/submission-disclosures`
 - **Data / reproducibility:** `/data-analysis` `/did-event-study` `/simulation-study` `/audit-reproducibility` `/diagnose` `/replication-package` `/capture-environment` `/power-analysis` `/disclosure-check`
+- **Papers / review:** `/review-paper` (`--peer MKTSCI` / `--peer MGMTSCI`) `/seven-pass-review` `/respond-to-referees` `/verify-claims` `/proofread` `/humanize` `/submission-disclosures`
 - **Research / writing:** `/interview-me` `/lit-review` `/research-ideation` `/preregister` `/grant-proposal` `/data-management-plan`
 - **Meta / workflow:** `/commit` `/learn` `/new-skill` `/checkpoint` `/context-status` `/deep-audit` `/coauthor-brief` `/triage-inbox`
+- **Slides / teaching (inactive for this project):** `/create-lecture` `/compile-latex` `/deploy` `/qa-quarto` `/slide-excellence` `/syllabus` `/teach-from-paper` `/scaffold-exercises`
 
 Stata (`/stata-replication`), R packages (`/r-package-check`), TikZ (`/extract-tikz`, `/new-diagram`), and more — see the README for the complete index.
 
 ---
 
-<!-- CUSTOMIZE: Replace placeholder rows ([your-env], [.your-class]) with your own.
-     Delete the rows marked "(example — delete)" once you've added yours. -->
-
 ## Beamer Custom Environments
 
-| Environment | Effect | Use Case |
-| --- | --- | --- |
-| `[your-env]` | [Description] | [When to use] |
-| `keybox` | Gold background box | Key points *(example — delete)* |
-| `definitionbox[Title]` | Blue-bordered titled box | Formal definitions *(example — delete)* |
+Not used in this project (no Beamer decks).
 
 ## Quarto CSS Classes
 
-| Class | Effect | Use Case |
-| --- | --- | --- |
-| `[.your-class]` | [Description] | [When to use] |
-| `.smaller` | 85% font | Dense content *(example — delete)* |
-| `.positive` | Green bold | Good annotations *(example — delete)* |
+Not used in this project (no Quarto slides).
 
 ---
 
 ## Current Project State
 
-| Lecture | Beamer | Quarto | Key Content |
-| --- | --- | --- | --- |
-| HelloWorld *(sample — delete when ready)* | `HelloWorld.tex` | `HelloWorld.qmd` | Minimal deck to verify setup |
-| 1: [Topic] | `Lecture01_Topic.tex` | `Lecture1_Topic.qmd` | [Brief description] |
+| Stage | Status | Notes |
+| --- | --- | --- |
+| Research spec | Not started | Next step: `/interview-me` — RQ, treatment-timing definition, outcome variables, data source |
+| Data | Not started | ~1700 treated subreddits, staggered AI-ban adoption |
+| Analysis (`scripts/R/00_run_all.R` … `05_figures.R`) | Not started | Estimator: Callaway–Sant'Anna doubly-robust via `/did-event-study` |
+| Manuscript | Not started | Target journals: Marketing Science, Management Science |
+| Replication package | Not started | Via `/replication-package`, gated on `/audit-reproducibility` |

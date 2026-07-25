@@ -35,27 +35,35 @@ paths:
 
 ## 4. Visual Identity
 
+**Palette source:** the `dataviz` skill's validated, colorblind-safe reference palette (`references/palette.md`), not a hardcoded institutional color set. Invoke `/dataviz` before designing a new chart type (it also documents the form heuristic, mark specs, and the six-check validator). For the values already extracted for this project's R figures:
+
 ```r
-# --- Your institutional palette ---
-primary_blue  <- "#012169"
-primary_gold  <- "#f2a900"
-accent_gray   <- "#525252"
-positive_green <- "#15803d"
-negative_red  <- "#b91c1c"
+# --- Palette (colorblind-safe; sourced from the dataviz skill's references/palette.md) ---
+palette_categorical <- c("#2a78d6", "#eb6834", "#1baf7a")  # blue, orange, aqua -- validates all-pairs (scatter/small multiples) up to 3 series
+palette_diverging   <- c(negative = "#e34948", neutral = "#f0efec", positive = "#2a78d6")  # red <-> blue, gray midpoint -- effect-sign plots (e.g. ATT(g,t))
+palette_sequential  <- c("#cde2fb", "#9ec5f4", "#5598e7", "#2a78d6", "#184f95")  # single-hue blue ramp, light -> dark -- magnitude/heatmaps
+ink_primary   <- "#0b0b0b"
+ink_secondary <- "#52514e"
+ink_muted     <- "#898781"
+gridline      <- "#e1e0d9"
 ```
+
+Past 3 categories in a scatter/small-multiples layout, fold extras into "Other" or facet -- the all-pairs colorblind-safety guarantee doesn't extend further. If you substitute different hues, re-run `scripts/validate_palette.js` from the `dataviz` skill.
 
 ### Custom Theme
 ```r
 theme_custom <- function(base_size = 14) {
   theme_minimal(base_size = base_size) +
     theme(
-      plot.title = element_text(face = "bold", color = primary_blue),
+      plot.title = element_text(face = "bold", color = ink_primary),
+      axis.text = element_text(color = ink_secondary),
+      panel.grid = element_line(color = gridline),
       legend.position = "bottom"
     )
 }
 ```
 
-### Figure Dimensions for Beamer
+### Figure Dimensions
 ```r
 ggsave(filepath, width = 12, height = 5, bg = "transparent")
 ```

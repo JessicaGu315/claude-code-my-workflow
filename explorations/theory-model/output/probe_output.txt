@@ -1,0 +1,61 @@
+Total rows: 1622104
+Distinct market values: 284  (sample: [1, 2, 148491, 148355, 148157, 3, 4, 5, 148423, 148303])
+Distinct ym values: 300  (min=1995-01, max=2019-12)
+Missingness: market=0.000% ym=0.000% n_restaurants=0.007% V_ct=0.007% HHI_ct=0.007% cuisine_final=0.000%
+
+Within a (market, ym) cell, is the variable constant across restaurant-rows?
+  n_restaurants: 99.01% of cells have <=1 distinct value
+  V_ct:          99.01% of cells have <=1 distinct value
+  HHI_ct:        99.01% of cells have <=1 distinct value
+
+Total (market,ym) cells: 60858
+
+--- Correlations (pairwise, dropping NaN) ---
+                        n_rows  n_restaurants_reported  V_ct_reported  HHI_ct_reported  n_cuisine_types_actual  hhi_actual
+n_rows                   1.000                   0.489          0.624           -0.410                   0.841      -0.479
+n_restaurants_reported   0.489                   1.000          0.845           -0.416                   0.596      -0.398
+V_ct_reported            0.624                   0.845          1.000           -0.707                   0.804      -0.655
+HHI_ct_reported         -0.410                  -0.416         -0.707            1.000                  -0.649       0.873
+n_cuisine_types_actual   0.841                   0.596          0.804           -0.649                   1.000      -0.751
+hhi_actual              -0.479                  -0.398         -0.655            0.873                  -0.751       1.000
+
+--- merged.describe() ---
+          n_rows  n_restaurants_reported  V_ct_reported  HHI_ct_reported  n_cuisine_types_actual  hhi_actual
+count  60858.000               60742.000      60742.000        60742.000               60858.000   60858.000
+mean      26.654                 213.873         10.444            0.338                   6.862       0.399
+std       40.870                 356.896          8.361            0.311                   5.468       0.325
+min        1.000                   1.000          1.000            0.086                   1.000       0.071
+25%        2.000                   4.000          3.000            0.129                   2.000       0.156
+50%        9.000                  18.000          8.000            0.184                   5.000       0.250
+75%       34.000                 284.000         19.000            0.422                  11.000       0.500
+max      453.000                1397.000         25.000            1.000                  25.000       1.000
+
+--- Sample of 15 cells (sorted by n_restaurants_reported desc) ---
+       market       ym  n_rows  n_restaurants_reported  V_ct_reported  HHI_ct_reported  n_cuisine_types_actual  hhi_actual  n_rows_with_cuisine
+11997      40  2019-10      59                  1397.0           24.0         0.128631                    10.0    0.277219                 59.0
+11996      40  2019-09      60                  1397.0           24.0         0.128884                    10.0    0.268889                 60.0
+12297      41  2019-10      30                  1397.0           24.0         0.128631                     9.0    0.260000                 30.0
+12296      41  2019-09      30                  1397.0           24.0         0.128884                     9.0    0.260000                 30.0
+11696      39  2019-09      52                  1397.0           24.0         0.128884                    13.0    0.153107                 52.0
+11697      39  2019-10      52                  1397.0           24.0         0.128631                    13.0    0.153107                 52.0
+1797        6  2019-10     144                  1397.0           24.0         0.128631                    20.0    0.076775                144.0
+1796        6  2019-09     144                  1397.0           24.0         0.128884                    20.0    0.077450                144.0
+10797      36  2019-10      16                  1397.0           24.0         0.128631                     8.0    0.195312                 16.0
+10796      36  2019-09      17                  1397.0           24.0         0.128884                     8.0    0.183391                 17.0
+12597      42  2019-10      19                  1397.0           24.0         0.128631                     7.0    0.285319                 19.0
+12596      42  2019-09      20                  1397.0           24.0         0.128884                     7.0    0.295000                 20.0
+12846      43  2019-10      52                  1397.0           24.0         0.128631                     9.0    0.220414                 52.0
+12845      43  2019-09      52                  1397.0           24.0         0.128884                     9.0    0.218195                 52.0
+10497      35  2019-10      41                  1397.0           24.0         0.128631                    15.0    0.108864                 41.0
+
+--- Does n_rows == n_restaurants_reported? ---
+Exact match share: 36.03%
+Diff stats (n_rows - n_restaurants_reported):
+count    60742.000
+mean      -187.170
+std        338.789
+min      -1381.000
+25%       -235.000
+50%         -3.000
+75%          0.000
+max        122.000

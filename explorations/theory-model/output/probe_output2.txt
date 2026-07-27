@@ -1,0 +1,44 @@
+===== Grouping by (CBSA2020, ym) =====
+  n_restaurants constant within cell: 82.07%
+  V_ct constant within cell:          82.07%
+  HHI_ct constant within cell:         82.07%
+  Total cells: 19094
+  n_rows == n_restaurants_reported: 63.34%
+  V_ct_reported == n_types_all (all cuisine rows): 86.21%
+  V_ct_reported == n_types_highconf (low_confidence==False only): 41.81%
+  Correlations:
+                        n_rows  n_restaurants_reported  V_ct_reported  HHI_ct_reported  n_types_all  hhi_all  n_types_highconf  hhi_highconf
+n_rows                   1.000                   0.893          0.601           -0.205        0.638   -0.207             0.669        -0.221
+n_restaurants_reported   0.893                   1.000          0.670           -0.238        0.661   -0.234             0.687        -0.248
+V_ct_reported            0.601                   0.670          1.000           -0.684        0.970   -0.667             0.954        -0.685
+HHI_ct_reported         -0.205                  -0.238         -0.684            1.000       -0.641    0.957            -0.616         0.875
+n_types_all              0.638                   0.661          0.970           -0.641        1.000   -0.664             0.986        -0.681
+hhi_all                 -0.207                  -0.234         -0.667            0.957       -0.664    1.000            -0.635         0.919
+n_types_highconf         0.669                   0.687          0.954           -0.616        0.986   -0.635             1.000        -0.673
+hhi_highconf            -0.221                  -0.248         -0.685            0.875       -0.681    0.919            -0.673         1.000
+
+  Sample 10 rows (largest n_restaurants_reported):
+      CBSA2020       ym  n_rows  n_restaurants_reported  V_ct_reported  HHI_ct_reported  n_types_all   hhi_all  n_types_highconf  hhi_highconf
+7784   26420.0  2019-10    2065                  1397.0           24.0         0.128631         24.0  0.132338              24.0      0.138099
+7783   26420.0  2019-09    2068                  1397.0           24.0         0.128884         24.0  0.132358              24.0      0.138204
+7785   26420.0  2019-11    2051                  1393.0           24.0         0.128374         24.0  0.131683              24.0      0.137525
+7786   26420.0  2019-12    2046                  1393.0           24.0         0.127739         24.0  0.131683              24.0      0.137483
+7781   26420.0  2019-07    2067                  1392.0           24.0         0.129013         24.0  0.132150              24.0      0.137958
+7782   26420.0  2019-08    2070                  1392.0           24.0         0.128975         24.0  0.132124              24.0      0.138047
+7780   26420.0  2019-06    2070                  1389.0           24.0         0.129839         24.0  0.131957              24.0      0.137817
+7778   26420.0  2019-04    2060                  1385.0           24.0         0.129262         24.0  0.131741              24.0      0.137743
+7777   26420.0  2019-03    2061                  1383.0           24.0         0.128728         24.0  0.131458              24.0      0.137539
+7779   26420.0  2019-05    2062                  1380.0           24.0         0.130311         24.0  0.131919              24.0      0.137769
+
+===== low_confidence / cuisine_confidence overview =====
+low_confidence
+False    1368757
+True      253347
+count    1622104.000
+mean           0.818
+std            0.290
+min            0.084
+25%            0.666
+50%            1.000
+75%            1.000
+max            1.000

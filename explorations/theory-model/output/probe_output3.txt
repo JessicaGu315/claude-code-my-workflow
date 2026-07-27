@@ -1,0 +1,39 @@
+Distinct COUNTY_GEOID_2020: 186
+Distinct CBSA2020: 71
+
+--- yelp_penetration describe ---
+count    1.622104e+06
+mean     7.976541e-01
+std      1.044159e+00
+min      0.000000e+00
+25%      0.000000e+00
+50%      2.383901e-01
+75%      1.432129e+00
+max      9.500000e+00
+
+--- yelp_penetration_mkt describe ---
+count    1.622104e+06
+mean     8.042173e-01
+std      1.134229e+00
+min      0.000000e+00
+25%      0.000000e+00
+50%      2.105263e-01
+75%      1.290000e+00
+max      1.230769e+01
+
+--- yelp_num_review describe ---
+count    1.622104e+06
+mean     8.154724e-01
+std      2.650856e+00
+min      0.000000e+00
+25%      0.000000e+00
+50%      0.000000e+00
+75%      0.000000e+00
+max      2.800000e+02
+
+--- fraction of yelp_penetration outside [0,1] ---
+0.30183514743814205
+
+--- fraction of yelp_penetration_mkt outside [0,1] ---
+0.2949551939949596
+

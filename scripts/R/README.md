@@ -6,7 +6,7 @@ This directory ships a numbered-script template for **reproducible** data analys
 
 - **Run everything from `00_run_all.R`** — never source mid-pipeline scripts individually unless you're debugging.
 - **Paths via [`here::here()`](https://here.r-lib.org/)** — never `setwd()`. The project root is the git repo root.
-- **Fixed seed** set once in `00_run_all.R`: `set.seed(20260413)`. Stochastic scripts (`01_load.R`, `05_figures.R`) also re-seed locally from `PROJECT_SEED` so running them directly for debugging still produces deterministic outputs. Change only with a recorded reason in the session log.
+- **Fixed seed** set once in `00_run_all.R`: `set.seed(20260413)`. No script re-seeds locally (INV-9: seed set once) — none of 01–05 currently perform a stochastic operation; if one is added later, it should rely on the seed already set in `00_run_all.R`, not re-seed itself. Change the seed only with a recorded reason in the session log.
 - **`sessionInfo()` written to `scripts/R/_outputs/sessionInfo.txt`** at the end of `00_run_all.R` so reviewers can verify the environment.
 - **Outputs to `scripts/R/_outputs/`** — tables (`*.tex`), figures (`*.pdf`, `*.svg`), and RDS snapshots (`*.rds`). Directory is `.gitignore`d in most setups; decide per-project.
 - **No hardcoded absolute paths anywhere.** `/review-r` enforces this.
@@ -18,10 +18,10 @@ This directory ships a numbered-script template for **reproducible** data analys
 | --- | --- |
 | `00_run_all.R` | Orchestrator. Sources 01–05 in order, writes `sessionInfo()`, prints timing. |
 | `01_load.R` | Read raw data into data frames. No transformations. |
-| `02_clean.R` | Type coercion, missingness handling, join logic, derived columns. |
-| `03_analyze.R` | Regressions, tests, any model fits. Save results to RDS. |
-| `04_tables.R` | Regression tables → `.tex` via `fixest::etable` / `modelsummary`. |
-| `05_figures.R` | `ggplot2` figures → PDF + SVG. |
+| `02_clean.R` | Type coercion, missingness handling, join logic, derived columns. Saves `county_month.rds`/`restaurant_panel.rds`. |
+| `03_analyze.R` | As of 2026-07-27: descriptive/diagnostic statistics only (no regression yet — see `quality_reports/plans/`). Saves `eda_results.rds`. |
+| `04_tables.R` | Summary-statistics table → `.tex`/`.html`. |
+| `05_figures.R` | `ggplot2` figures → PDF + PNG + SVG. |
 
 ## First-time setup
 
@@ -47,14 +47,15 @@ Then run:
 source("scripts/R/00_run_all.R")
 ```
 
-Expected outputs in `scripts/R/_outputs/`:
+Expected outputs in `scripts/R/_outputs/` (current pipeline, 2026-07-27):
 
 | File | Condition |
 | --- | --- |
-| `fig_main.pdf` | Always |
-| `fig_main.svg` | Only if `svglite` is installed |
-| `table_main.tex` | Always |
-| `results.rds` | Always |
+| `county_month.rds`, `restaurant_panel.rds` | Always (from `02_clean.R`) |
+| `eda_results.rds` | Always (from `03_analyze.R`) |
+| `tables/table_summary_stats.tex`, `.html`, `panel_facts.txt` | Always |
+| `figures/fig01–fig04*.pdf`, `.png` | Always |
+| `figures/fig01–fig04*.svg` | Only if `svglite` is installed |
 | `sessionInfo.txt` | Always |
 
 Verify:

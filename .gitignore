@@ -82,6 +82,10 @@ quality_reports/diagnoses/*
 # R analysis outputs (generated artifacts; keep scripts, ignore outputs)
 scripts/R/_outputs/
 
+# Project data — large raw panel file, local-only (see Data/README.md for provenance/schema)
+Data/*
+!Data/README.md
+
 # Output artifacts — uncomment lines below based on your preference
 # *.rds
 # output/**/*.rds

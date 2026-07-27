@@ -1,7 +1,7 @@
 ---
 name: did-event-study
-description: Run a staggered difference-in-differences / event-study analysis to the Sant'Anna practitioner standard — drives the canonical packages (R `did`/`DRDID`/`didFF`/`contdid`; Stata `csdid`/`drdid`), enforces the doubly-robust default, a mandatory diagnostic + sensitivity suite, uniform-band inference, replicate-and-verify-against-source discipline, and ends in a graded credibility verdict. Use when user says "run a DiD", "event study", "staggered adoption", "Callaway Sant'Anna", "att_gt", "csdid", "did with multiple periods", or points at panel data with a treatment-timing variable. NEVER reimplements an estimator.
-argument-hint: "[data path] [--outcome --unit --time --gvar] [--control nevertreated|notyettreated] [--continuous] [--stata]"
+description: Run a staggered difference-in-differences / event-study analysis to the Sant'Anna practitioner standard — drives the canonical packages (R `did`/`DRDID`/`didFF`/`contdid`/`did2s`; Stata `csdid`/`drdid`), enforces the doubly-robust (or, for Gardner 2SDiD, two-stage-aware) default, a mandatory diagnostic + sensitivity suite, uniform-band inference, replicate-and-verify-against-source discipline, and ends in a graded credibility verdict. Use when user says "run a DiD", "event study", "staggered adoption", "Callaway Sant'Anna", "att_gt", "csdid", "did with multiple periods", "Gardner two-stage DiD", "2SDiD", "did2s", or points at panel data with a treatment-timing variable. NEVER reimplements an estimator.
+argument-hint: "[data path] [--outcome --unit --time --gvar] [--estimator cs|gardner] [--control nevertreated|notyettreated] [--continuous] [--stata]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Bash"]
 effort: high
 ---
@@ -73,6 +73,18 @@ Follow the decision logic in §Estimator selection. Output: which estimator, `es
   `att_gt` builds every `ATT(g,t)` from a clean `drdid` 2×2 — that is *why* it avoids the forbidden already-treated-as-control comparisons that bias TWFE.
 - **TWFE event study — a benchmark/sanity-check, never the headline under heterogeneity:**
   `fixest::feols(y ~ i(time_to_treat, treat, ref = -1) | id + year, cluster = ~id)`. Confirm `att_gt(est_method = "reg")` matches it in simple cases (SEs differ only because of the bootstrap) so any divergence is attributable to *design*, not a coding bug.
+- **Gardner (2022) two-stage DiD [`--estimator gardner`] — this project's default:**
+  ```r
+  out_g <- did2s::did2s(
+    data          = mydata,
+    yname         = yname,
+    first_stage   = ~ 0 | idname + tname,          # add baseline covariates: ~ x1 + x2 | idname + tname
+    second_stage  = ~ i(rel_time, ref = -1),        # event-study form; ~ treat for a single ATT
+    treatment     = "treat",                        # 0/1 absorbing treatment indicator
+    cluster_var   = "idname"
+  )
+  ```
+  Never hand-roll the residualize-then-regress steps — `did2s`'s SE correction accounts for first-stage estimation uncertainty. Always pair with the CS-family `att_gt` estimate above as the robustness cross-check (see `.claude/rules/did-conventions.md` §Estimator family selection); a material gap between the two is itself a diagnostic, not noise to average away.
 - **Continuous dose [ALPHA — API may change]:**
   `contdid::cont_did(yname, dname, gname, tname, idname, data, target_parameter = "level"|"slope", aggregation = "dose"|"eventstudy")`. `dname` is the **time-invariant real dose** (its actual value pre-treatment, **not 0**); `gname = 0` for never-treated. `level → ATT(d)`, `slope → ACRT(d)`.
 - **Stata twins** (`--stata`) — **R is the benchmark; Stata must match it.** `csdid y covs, ivar(id) time(t) gvar(g) method(dripw) notyet asinr` (the `asinr` option = "as in R") must reproduce `did::att_gt` to **1e-6**; `estat event` / `estat simple`; `drdid` for the 2×2. Any Python port is held to the same: **match R**.
@@ -116,16 +128,21 @@ Synthesize the diagnostics into a **graded** verdict (Strong / Moderate / Weak /
 
 ## Estimator selection
 
+- `--estimator` selects the headline estimator family: `gardner` (Gardner 2022 2SDiD, `did2s` — this project's default) or `cs` (Callaway–Sant'Anna, `did`/`DRDID`). Whichever is not the headline still runs as the mandatory robustness cross-check — see `.claude/rules/did-conventions.md` §Estimator family selection.
+
 ```
+--estimator flag set?       → honor it (cs | gardner); otherwise:
 Continuous dose?            → contdid::cont_did(...)            [ALPHA]
 else 2 groups × 2 periods?  → DRDID::drdid(..., estMethod="imp")
 else many periods/cohorts?  → did::att_gt(...)   (wraps drdid per ATT(g,t))
+                               + did2s::did2s(...) as the Gardner cross-check
 repeated cross-sections?    → att_gt(panel=FALSE) / drdid(panel=FALSE)
 ```
-- **Doubly-robust is the default** (`est_method="dr"` / `estMethod="imp"`: IPT propensity score + WLS outcome regression — doubly robust for *inference*). `est_method` matters only with covariates.
-- **Control group:** **`notyettreated` is the default for staggered G×T** (a larger, time-varying comparison; it imposes stronger cross-group PT — "no free lunch"); use `nevertreated` for a clean 2×T design or when a credible never-treated pool is the right comparison.
-- **Under limited overlap**, prefer OR/regression-adjustment over DR.
-- **Heterogeneity-robust estimators usually agree** (CS, Sun–Abraham, BJS, dCDH) — the first-order priority is a transparent target parameter + transparent comparison group, not agonizing over the package. Under **(quasi-)random rollout timing**, the efficient Roth–Sant'Anna `staggered` estimator is worth considering, but `att_gt` (Callaway–Sant'Anna) stays the workhorse default.
+- **This repo's project default is Gardner 2SDiD (`did2s`) as the headline, Callaway–Sant'Anna as the mandatory robustness cross-check** — see `.claude/rules/did-conventions.md` §Estimator family selection. Pass `--estimator cs` to make CS the headline instead (e.g. when covariates/continuous-dose needs push toward the CS/`contdid` toolchain).
+- **Doubly-robust is the CS-family default** (`est_method="dr"` / `estMethod="imp"`: IPT propensity score + WLS outcome regression — doubly robust for *inference*). `est_method` matters only with covariates.
+- **Control group (CS family):** **`notyettreated` is the default for staggered G×T** (a larger, time-varying comparison; it imposes stronger cross-group PT — "no free lunch"); use `nevertreated` for a clean 2×T design or when a credible never-treated pool is the right comparison. Gardner 2SDiD has no equivalent switch — its control group is implicitly the first-stage estimation sample (never-treated + not-yet-treated pre-periods).
+- **Under limited overlap**, prefer OR/regression-adjustment over DR (CS family).
+- **Heterogeneity-robust estimators usually agree** (CS, Gardner 2SDiD, Sun–Abraham, BJS, dCDH) — the first-order priority is a transparent target parameter + transparent comparison group, not agonizing over the package. Under **(quasi-)random rollout timing**, the efficient Roth–Sant'Anna `staggered` estimator is worth considering.
 
 ## Verification / replication standard (from `DiD_book`)
 - Translate **from**, and verify **against**, the **original author code** — benchmark against the actual Stata `esttab`/`outreg` outputs, not printed paper numbers.
@@ -135,8 +152,8 @@ repeated cross-sections?    → att_gt(panel=FALSE) / drdid(panel=FALSE)
 
 ## Resources (canonical, public)
 - **did-resources hub:** <https://psantanna.com/did-resources/> — the curated list (the JEL Practitioner's Guide, *What's Trending*, the 14-lecture course, the DiD checklist, all packages). **Lead here.**
-- **Packages:** `did` <https://bcallaway11.github.io/did/> · `DRDID` <https://psantanna.com/DRDID/> · `didFF` · `contdid` · `staggered` · Stata `csdid`/`drdid` · Python `drdid`/`csdid`.
-- **Papers:** Callaway & Sant'Anna (2021) <https://doi.org/10.1016/j.jeconom.2020.12.001> · Sant'Anna & Zhao (2020) <https://doi.org/10.1016/j.jeconom.2020.06.003> · Roth & Sant'Anna (2023, *Econometrica*) <https://doi.org/10.3982/ECTA19402> · Rambachan & Roth (2023, HonestDiD) · continuous treatment <https://arxiv.org/abs/2107.02637>.
+- **Packages:** `did` <https://bcallaway11.github.io/did/> · `DRDID` <https://psantanna.com/DRDID/> · `didFF` · `contdid` · `staggered` · `did2s` <https://github.com/kylebutts/did2s> · Stata `csdid`/`drdid` · Python `drdid`/`csdid`.
+- **Papers:** Callaway & Sant'Anna (2021) <https://doi.org/10.1016/j.jeconom.2020.12.001> · Sant'Anna & Zhao (2020) <https://doi.org/10.1016/j.jeconom.2020.06.003> · Roth & Sant'Anna (2023, *Econometrica*) <https://doi.org/10.3982/ECTA19402> · Rambachan & Roth (2023, HonestDiD) · continuous treatment <https://arxiv.org/abs/2107.02637> · Gardner, J. (2022), "Two-Stage Differences in Differences" (working paper).
 
 ## Output
 Write to `scripts/R/_outputs/` (and `scripts/Stata/` if `--stata`): the master script, the `ATT(g,t)` + aggregations (`.rds`), the event-study figure (simultaneous + pointwise bands), the HonestDiD/`didFF` sensitivity, the `verification_against_stata.csv`, and a `did_credibility_verdict.md` (the Phase 8 graded verdict + every table→script:line map).

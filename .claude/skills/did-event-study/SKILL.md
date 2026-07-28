@@ -73,7 +73,7 @@ Follow the decision logic in §Estimator selection. Output: which estimator, `es
   `att_gt` builds every `ATT(g,t)` from a clean `drdid` 2×2 — that is *why* it avoids the forbidden already-treated-as-control comparisons that bias TWFE.
 - **TWFE event study — a benchmark/sanity-check, never the headline under heterogeneity:**
   `fixest::feols(y ~ i(time_to_treat, treat, ref = -1) | id + year, cluster = ~id)`. Confirm `att_gt(est_method = "reg")` matches it in simple cases (SEs differ only because of the bootstrap) so any divergence is attributable to *design*, not a coding bug.
-- **Gardner (2022) two-stage DiD [`--estimator gardner`] — this project's default:**
+- **Gardner (2022) two-stage DiD [`--estimator gardner`]:**
   ```r
   out_g <- did2s::did2s(
     data          = mydata,
@@ -128,7 +128,7 @@ Synthesize the diagnostics into a **graded** verdict (Strong / Moderate / Weak /
 
 ## Estimator selection
 
-- `--estimator` selects the headline estimator family: `gardner` (Gardner 2022 2SDiD, `did2s` — this project's default) or `cs` (Callaway–Sant'Anna, `did`/`DRDID`). Whichever is not the headline still runs as the mandatory robustness cross-check — see `.claude/rules/did-conventions.md` §Estimator family selection.
+- `--estimator` selects the headline estimator family: `gardner` (Gardner 2022 2SDiD, `did2s`) or `cs` (Callaway–Sant'Anna, `did`/`DRDID`). If omitted, check the project's `CLAUDE.md` for its declared default before falling back to the decision logic below. Whichever family is not the headline still runs as the mandatory robustness cross-check — see `.claude/rules/did-conventions.md` §Estimator family selection.
 
 ```
 --estimator flag set?       → honor it (cs | gardner); otherwise:
@@ -138,7 +138,7 @@ else many periods/cohorts?  → did::att_gt(...)   (wraps drdid per ATT(g,t))
                                + did2s::did2s(...) as the Gardner cross-check
 repeated cross-sections?    → att_gt(panel=FALSE) / drdid(panel=FALSE)
 ```
-- **This repo's project default is Gardner 2SDiD (`did2s`) as the headline, Callaway–Sant'Anna as the mandatory robustness cross-check** — see `.claude/rules/did-conventions.md` §Estimator family selection. Pass `--estimator cs` to make CS the headline instead (e.g. when covariates/continuous-dose needs push toward the CS/`contdid` toolchain).
+- **No repo-wide default family** — each project declares its headline estimator in its own `CLAUDE.md` (with the non-headline family always running as the mandatory robustness cross-check) — see `.claude/rules/did-conventions.md` §Estimator family selection. Pass `--estimator cs` or `--estimator gardner` explicitly to override.
 - **Doubly-robust is the CS-family default** (`est_method="dr"` / `estMethod="imp"`: IPT propensity score + WLS outcome regression — doubly robust for *inference*). `est_method` matters only with covariates.
 - **Control group (CS family):** **`notyettreated` is the default for staggered G×T** (a larger, time-varying comparison; it imposes stronger cross-group PT — "no free lunch"); use `nevertreated` for a clean 2×T design or when a credible never-treated pool is the right comparison. Gardner 2SDiD has no equivalent switch — its control group is implicitly the first-stage estimation sample (never-treated + not-yet-treated pre-periods).
 - **Under limited overlap**, prefer OR/regression-adjustment over DR (CS family).

@@ -30,7 +30,7 @@ Both families target the same class of problem — staggered/absorbing binary tr
 | Inference | Multiplier bootstrap, uniform bands | Two-stage-aware SEs (do **not** use naive OLS SEs on stage-2 alone — they ignore stage-1 estimation uncertainty); `did2s` computes this correctly |
 | Sensitivity tooling | `HonestDiD`, `didFF` | Report HonestDiD-style sensitivity by comparing to the CS estimate |
 
-**This project's default is Gardner (2022) 2SDiD** (per project design) — run the **Callaway–Sant'Anna estimate as a mandatory robustness cross-check**, not as the headline. Document both in the passport ([`replication-protocol.md`](replication-protocol.md)); if they diverge materially, that divergence is itself a diagnostic (heterogeneity, functional form, or a coding bug in one wrapper — debug before interpreting, per the governing principle above).
+**There is no repo-wide default family — each project declares its headline estimator in its own `CLAUDE.md`.** Whichever family is not the headline still runs as the **mandatory robustness cross-check**, never omitted. Document both in the passport ([`replication-protocol.md`](replication-protocol.md)); if they diverge materially, that divergence is itself a diagnostic (heterogeneity, functional form, or a coding bug in one wrapper — debug before interpreting, per the governing principle above).
 
 ## Data & coding — HARD (both families)
 - Data MUST be **LONG**: one row per unit-period.
@@ -62,7 +62,7 @@ Both families target the same class of problem — staggered/absorbing binary tr
 - **Clustering:** cluster at `idname` (the unit level) via the `cluster_var` argument — same unit-level default as the CS family.
 - **Control group is implicit**, not chosen: the first-stage sample *is* the control group (never-treated + not-yet-treated pre-periods). There is no `notyettreated`/`nevertreated` switch — if you need that choice made explicit, that's a signal to run the CS-family estimate instead/alongside.
 - **Event-study reference period:** normalize to the period immediately before treatment (`ref = -1`), matching the CS-family convention so the two are visually comparable on the same plot.
-- **Robustness pairing:** always report the Callaway–Sant'Anna `aggte(type = "group")` Overall ATT alongside the Gardner headline (see "Estimator family selection" above) — this project's default reporting is Gardner-primary, CS-secondary.
+- **Robustness pairing:** always report the non-headline family's Overall ATT alongside the headline estimate (see "Estimator family selection" above) — which family is headline for a given project is declared in that project's `CLAUDE.md`, not hardcoded here.
 
 ## Aggregation & reporting — HARD
 - **Always aggregate;** never present the full `ATT(g,t)` matrix as the result. Pass `type` explicitly to `aggte()`; **avoid `type = "simple"`** (overweights early-treated).

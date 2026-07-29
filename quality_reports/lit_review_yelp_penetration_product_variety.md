@@ -13,6 +13,8 @@ Second, the IO theory of product variety runs from the foundational monopolistic
 
 Third, restaurant-specific IO work (Jin & Leslie's hygiene-grade-card study) shows the general pattern this project extends to online reviews: better public information about restaurant quality changes firm behavior and market outcomes, with effects concentrated where information was previously scarcest — the same logic Anderson & Magruder and Fang find for Yelp itself (larger effects near highway exits / for travelers, where consumers have the least outside information).
 
+Fourth, added 2026-07-28 while interpreting this project's own empirical results: a fourth, adjacent literature on digital platforms and product variety splits into two opposing views that this project's finding directly engages. Anderson (2006) popularized the *long-tail* thesis — digital shelf space and low search costs let niche products find viable audiences, expanding variety. Brynjolfsson, Chen & Gao (2025) offer recent, well-identified confirmation of this view (product titles nearly doubled on a large e-commerce platform, with disproportionate welfare gains from niche products). Fleder & Hosanagar (2009) — the source of this project's theory model's algorithmic/attention-burial mechanism — offer the counterpoint: recommender/discovery systems can instead *concentrate* sales on already-popular items through path-dependent reinforcement, reducing aggregate diversity even as individual consumers find each purchase more novel. This project's own empirical result (Section on functional-form robustness, `explorations/did-main-spec/`) lands on the concentration side of this tension, but at a *specific density threshold* rather than as a blanket effect — see the Discussion draft (`explorations/did-main-spec/discussion_draft_concentration_bias_boundary.md`) for the full positioning.
+
 ## Key Papers
 
 ### Luca (2016, rev.; first circulated 2011) — "Reviews, Reputation, and Revenue: The Case of Yelp.com"
@@ -39,6 +41,24 @@ Third, restaurant-specific IO work (Jin & Leslie's hygiene-grade-card study) sho
 - **Method:** Yelp's own fraud-filter flags as a proxy for manipulated reviews; ~16% of restaurant reviews are filtered.
 - **Key finding:** Review fraud rises when reputation is weak (few reviews, or a recent run of bad reviews) and with local competitive pressure.
 - **Relevance:** A measurement-validity caveat for the project's `yelp_rating`/`yelp_sentiment` variables — manipulation is not random noise, it's correlated with exactly the competitive conditions (entry, weak incumbents) the DiD will study.
+
+### Fleder & Hosanagar (2009) — "Blockbuster Culture's Next Rise or Fall: The Impact of Recommender Systems on Sales Diversity"
+- **Main contribution:** Reconciles two incompatible intuitions about recommender/discovery systems — that they help consumers find niche products (raising sales diversity) versus that they reinforce already-popular items (concentrating sales) — via analytical modeling of path-dependent recommendation dynamics plus simulation combining choice models with actual recommender implementations.
+- **Method:** Theoretical model + simulation; no restaurant/local-market application.
+- **Key finding:** Recommender systems can *decrease* aggregate sales diversity even while making each individual consumer's purchases more novel — popularity-based recommendation logic reinforces already-prominent items over time, a path-dependent concentration effect.
+- **Relevance:** This project's theory model's primary mechanism (algorithmic/attention burial) is adapted directly from this paper. Added 2026-07-28 alongside Anderson (2006) and Brynjolfsson, Chen & Gao (2025) — see "Platform variety: two sides of an active tension" below.
+
+### Anderson (2006) — *The Long Tail: Why the Future of Business Is Selling Less of More*
+- **Main contribution:** Popularized the "long tail" thesis — digital platforms remove physical shelf-space constraints, so niche products that couldn't survive in brick-and-mortar retail find viable audiences online, shifting aggregate demand away from blockbusters toward a long tail of niches.
+- **Method:** Trade book; extends Anderson's October 2004 *Wired* article of the same name. Popular economics, not a peer-reviewed empirical paper.
+- **Key finding:** Digital retailers' effectively unlimited catalog size + low search costs let niche-product demand aggregate across a much larger potential audience than physical retail allows, producing a "long tail" of viable niche sales.
+- **Relevance:** The optimistic baseline this project's finding sits in tension with — see "Platform variety: two sides of an active tension" below. Cite as the canonical statement of the discovery/variety-expansion view, not as a peer-reviewed empirical result.
+
+### Brynjolfsson, Chen & Gao (2025) — "Gains from Product Variety: Evidence from a Large Digital Platform"
+- **Main contribution:** Quantifies welfare gains from product-variety growth on a large Chinese e-commerce platform, and shows accounting for the niche demand elasticity of new products matters far more than price effects.
+- **Method:** Sales data on three book categories, 2015 vs. 2019, on a large digital platform; demand estimation with variety/welfare accounting.
+- **Key finding:** Product titles nearly doubled 2015→2019 while prices fell slightly; most new products are niche with less elastic demand; properly accounting for this generates welfare gains ~40× larger than the gains from lower prices alone; rural/low-income consumers benefit most.
+- **Relevance:** A direct, recent, well-identified confirmation of the long-tail/discovery-gains view in digital markets — found while interpreting this project's own functional-form results (2026-07-28). Explicitly framed alongside Fleder & Hosanagar (2009) and Anderson (2006), not presented as a standalone contrast — see below.
 
 ### Jin & Leslie (2003) — "The Effect of Information on Product Quality: Evidence from Restaurant Hygiene Grade Cards"
 - **Main contribution:** Canonical result that public disclosure of restaurant quality information changes both consumer behavior and firm quality investment.
@@ -89,6 +109,9 @@ Dixit & Stiglitz (1977) and Spence (1976) are the two canonical micro-foundation
 
 ### Empirical Findings
 Two empirical sub-literatures converge on this project: (a) Yelp/review-platform effects on restaurant demand (Luca; Anderson & Magruder; Fang), consistently finding effects concentrated among independents and where information was previously scarce; (b) market-structure shocks and measured product variety (Berry & Waldfogel; Fan), both finding that variety responds to a structural shock through a *composition/repositioning* channel, not simply a count-of-entrants channel. The project's contribution is combining these: Yelp penetration is the "shock," and product variety (not merger-driven consolidation) is the outcome.
+
+### Platform variety: two sides of an active tension (added 2026-07-28)
+Anderson (2006) and Brynjolfsson, Chen & Gao (2025) document digital platforms *expanding* product variety via lower search costs and near-unlimited catalog space — a supply-side, catalog-growth story, largely about whether niche products can exist and find an audience at all. Fleder & Hosanagar (2009) document the opposite mechanism operating on the same broad phenomenon: popularity-driven recommendation/discovery *concentrates* attention on already-prominent items, a demand-side, path-dependent reinforcement story. The two are not simply contradictory results in the same setting — they describe different margins (catalog existence vs. attention allocation among a fixed set of competitors) that can both be true depending on market structure and platform maturity. This project's theory model adopts the Fleder & Hosanagar mechanism as its primary channel; the functional-form robustness check (`explorations/did-main-spec/diagnostic_hhi_breakpoint_estimation.R`, `diagnostic_vct_functional_form_and_breakpoint.R`) finds empirical support for it specifically *above* a critical local-penetration threshold (`yelp_penetration ≈ 1.1–1.2`), not as a uniform effect — i.e., this project's contribution is evidence on *when* concentration-bias dynamics take over from (or coexist with) discovery-driven variety gains, not a claim that one view is wrong and the other right.
 
 ### Methodological Innovations
 The empirical strategy (Gardner 2022 two-stage DiD, implemented via the `did2s` package — Butts & Gardner 2022, *The R Journal*) is a general staggered-DiD estimator, not restaurant/platform-specific; see `.claude/rules/did-conventions.md` for the project's estimator conventions (Gardner 2SDiD as headline, Callaway–Sant'Anna as robustness). None of the substantive papers above use a comparably rigorous staggered-adoption design for Yelp penetration timing — Luca and Anderson & Magruder use RD at rating thresholds (a different identification strategy, not adoption timing), which is a genuine methodological gap this project's design fills.
@@ -150,6 +173,35 @@ The empirical strategy (Gardner 2022 two-stage DiD, implemented via the `did2s` 
   pages   = {3412--3427},
   year    = {2016},
   doi     = {10.1287/mnsc.2015.2304}
+}
+
+@article{FlederHosanagar2009_blockbuster_culture,
+  author  = {Fleder, Daniel M. and Hosanagar, Kartik},
+  title   = {Blockbuster Culture's Next Rise or Fall: The Impact of Recommender Systems on Sales Diversity},
+  journal = {Management Science},
+  volume  = {55},
+  number  = {5},
+  pages   = {697--712},
+  year    = {2009},
+  doi     = {10.1287/mnsc.1080.0974}
+}
+
+@book{Anderson2006_long_tail,
+  author    = {Anderson, Chris},
+  title     = {The Long Tail: Why the Future of Business Is Selling Less of More},
+  publisher = {Hyperion},
+  year      = {2006}
+}
+
+@article{BrynjolfssonChenGao2025_gains_product_variety,
+  author  = {Brynjolfsson, Erik and Chen, Long and Gao, Xijie},
+  title   = {Gains from Product Variety: Evidence from a Large Digital Platform},
+  journal = {Information Systems Research},
+  volume  = {36},
+  number  = {4},
+  pages   = {2298--2308},
+  year    = {2025},
+  doi     = {10.1287/isre.2023.0410}
 }
 
 @article{JinLeslie2003_hygiene_grade,
@@ -277,4 +329,8 @@ The empirical strategy (Gardner 2022 two-stage DiD, implemented via the `did2s` 
 - **C1 (Luca):** confirmed as a Harvard Business School working paper (Sept 2011, No. 12-016) — the verifier did not find evidence of a separate peer-reviewed journal placement either. Cite as a working paper in the manuscript unless you locate a published version.
 - **C3 (Fang):** the draft correctly uses the *published* Management Science figures (5–19%); an earlier working-paper draft of the same paper circulated a different figure (8–20%). Don't let a later edit drift toward the working-paper number.
 - **C4 (Luca & Zervas):** the "16%" is a *filtered-review share* (Yelp's fraud-filter proxy), not a directly measured fraud rate — the report's phrasing preserves this distinction; keep it precise in the manuscript too.
+
+### Addendum (2026-07-28): 3 entries added post-hoc, not yet independently verified
+
+Fleder & Hosanagar (2009), Anderson (2006), and Brynjolfsson, Chen & Gao (2025) were added while interpreting this project's own functional-form robustness results, via direct `WebSearch` lookups (not the forked `claim-verifier` agent used for the original 13). Bibliographic details (journal/volume/pages/DOI) were cross-checked against publisher pages (INFORMS, Wiley/RePEc equivalents) at add-time and look solid, but these 3 have not been through the independent fresh-context verification pass the rest of this document has. Run `/verify-claims` on this addendum before treating it as equally load-bearing as the original 13, or before submission.
 

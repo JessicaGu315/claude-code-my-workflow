@@ -82,6 +82,13 @@ quality_reports/diagnoses/*
 # R analysis outputs (generated artifacts; keep scripts, ignore outputs)
 scripts/R/_outputs/
 
+# Exploration-folder R outputs (.rds) — same "keep scripts, ignore outputs"
+# rationale as scripts/R/_outputs/ above. Added after a `did::att_gt()`
+# result (which embeds a full influence-function matrix) produced a
+# multi-GB .rds that nearly got committed — see git history 2026-07-28.
+# Figures are small and kept; regenerated .rds outputs are not.
+explorations/**/*.rds
+
 # Project data — large raw panel file, local-only (see Data/README.md for provenance/schema)
 Data/*
 !Data/README.md

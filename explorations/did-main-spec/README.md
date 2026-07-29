@@ -41,11 +41,18 @@ Estimate and validate the composition-margin regression from the theory model (`
 - Oil-price-shock/calendar-clustering hypothesis for the 2014–2015 negative block: explicitly not pursued, closed out (see ADR-0001 consequences).
 
 ## Open items
-- `V_ct`: selection-into-treatment issue unresolved — no path forward decided yet. Its functional-form/breakpoint result (finding 18) is informative but not citable as a validated causal headline until this is addressed.
-- **The quadratic headline spec (`run_hhi_headline_corrected_treatment.R`, finding 9) is now known to impose a functional form the non-parametric check doesn't support** — the manuscript's headline HHI_ct result needs to be reconciled with the breakpoint/kink finding (16–17) before it's presented as final. Not yet decided: keep the quadratic as a robustness-checked-but-imperfect approximation, switch the headline to a piecewise-linear/breakpoint spec, or something else.
-- `theory_model_v1.md` and manuscript language have NOT been touched to reflect the discovery-effect-not-supported finding — user explicitly held this for review (see finding 17, 19) before any rewrite.
-- 3 new lit-review entries (finding 19) need a `/verify-claims` pass before submission.
-- P2 (repositioning margin, entry-cohort design): not started, blocked behind the composition-margin work by user's explicit sequencing choice.
+
+**Resolved since the last update:**
+- ~~`theory_model_v1.md` not yet rewritten~~ — **done.** §2, §4–§11 revised to drop the discovery-effect segment and reframe around the threshold mechanism; full dated revision record appended, original 2026-07-27 record preserved. See `explorations/theory-model/theory_model_v1.md`.
+- ~~HHI_ct headline spec undecided (quadratic vs. piecewise)~~ — **analysis done, decision not yet acted on.** `tradeoff_analysis_hhi_headline_spec.md` recommends switching to the piecewise/breakpoint spec via a fixed-breakpoint re-estimation. The re-estimation itself is a remaining open item (below) — the recommendation is not yet implemented.
+- ~~V_ct limitation write-up not produced~~ — **done.** `limitation_draft_vct_selection_into_treatment.md`.
+
+**Still open, not started:**
+- `V_ct`: selection-into-treatment issue itself unresolved (only the write-up documenting it is done) — no path forward (e.g. an IV strategy) decided yet.
+- **Fixed-breakpoint re-estimation for the HHI_ct headline** (per `tradeoff_analysis_hhi_headline_spec.md`'s recommendation): rebuild the second-stage regressors as broken-stick terms around the fixed breakpoint (`π† ≈ 1.15`) and re-run through `did2s` properly, since the current breakpoint SEs (from a manual two-step residualize-then-`segmented()` procedure) likely understate uncertainty — same pitfall `did-conventions.md` warns against for the linear case.
+- **Independent literature search for other documented instances of a critical-density/threshold pattern in platform-attention concentration**, beyond Fleder & Hosanagar's general recommender-systems result — would strengthen the discussion draft's positioning if such precedent exists. Not yet run.
+- 3 new lit-review entries (Fleder & Hosanagar, Anderson, Brynjolfsson/Chen/Gao) need a `/verify-claims` pass before submission — added via direct `WebSearch`, not the forked `claim-verifier` the original 13 went through.
+- P2 (repositioning margin, entry-cohort design): not started, blocked behind the composition-margin work by user's explicit sequencing choice. Its theoretical motivation also changed with the theory revision — see `theory_model_v1.md` §6.
 - Thin-cell power caveat: many "insignificant" cohorts in the CS heterogeneity breakdown (finding 7) likely reflect low power, not null effects — carry into the manuscript alongside the ADR-0001 writeup, not yet formally re-analyzed.
 
 ## Folder contents

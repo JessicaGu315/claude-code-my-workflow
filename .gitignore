@@ -60,20 +60,24 @@ CLAUDE.local.md
 # the content is PROJECT-INTERNAL and shouldn't be inherited by forks.
 # (diagnoses/ in particular may hold real data values/paths — never ship them;
 #  audits/ are repo-specific gap analyses, noise for a forker.)
+#
+# EXCEPTION (2026-07-28, this project's fork only): decisions/ and
+# session_logs/ are tracked, not ignored. They record load-bearing research
+# decisions (e.g. why CS was dropped as a cross-check, ADR-0001/0002) that
+# need to survive a machine switch, not just live on one disk. Scoped to
+# this project's branch, not the shared template infra -- a forker starting
+# fresh still gets an empty (.gitkeep-only) decisions/ and session_logs/
+# unless they explicitly copy this project's content too.
 quality_reports/plans/*
 quality_reports/specs/*
-quality_reports/session_logs/*
 quality_reports/merges/*
-quality_reports/decisions/*
 quality_reports/checkpoints/*
 quality_reports/preregistrations/*
 quality_reports/audits/*
 quality_reports/diagnoses/*
 !quality_reports/plans/.gitkeep
 !quality_reports/specs/.gitkeep
-!quality_reports/session_logs/.gitkeep
 !quality_reports/merges/.gitkeep
-!quality_reports/decisions/.gitkeep
 !quality_reports/checkpoints/.gitkeep
 !quality_reports/preregistrations/.gitkeep
 !quality_reports/audits/.gitkeep

@@ -249,12 +249,21 @@ class IssueDetector:
 
     @staticmethod
     def check_hardcoded_paths(content: str) -> List[int]:
-        """Detect absolute paths in R scripts."""
+        """Detect absolute paths in R scripts.
+
+        Matches Unix-style absolute paths ("/home/...") and Windows
+        drive-letter paths ("C:\\..." / "C:/..."). A bare backslash right
+        after the quote is deliberately NOT treated as evidence of a path —
+        it also opens LaTeX-escaped strings ("\\begin{tabular}") and regex
+        patterns ("\\d+") inside ordinary R string literals, which produced
+        false positives on any script emitting LaTeX table source.
+        """
         issues = []
         lines = content.split('\n')
+        path_pattern = re.compile(r'["\']/\w|["\'][A-Za-z]:[/\\]')
 
         for i, line in enumerate(lines, 1):
-            if re.search(r'["\'][/\\]|["\'][A-Za-z]:[/\\]', line):
+            if path_pattern.search(line):
                 if not re.search(r'http:|https:|file://|/tmp/', line):
                     issues.append(i)
 
@@ -497,8 +506,13 @@ class QualityScorer:
             })
             self.score -= 20
 
-        # Check for set.seed() if randomness detected
-        has_random = any(fn in content for fn in ['rnorm', 'runif', 'sample', 'rbinom', 'rnbinom'])
+        # Check for set.seed() if randomness detected. Matched as a call
+        # (name + optional whitespace + open-paren) with a word boundary
+        # before the name, not a bare substring — otherwise identifiers like
+        # `n_months_in_sample` or prose like "in sample" false-positive on
+        # the "sample" entry below.
+        random_fns = ['rnorm', 'runif', 'sample', 'rbinom', 'rnbinom']
+        has_random = any(re.search(rf'\b{fn}\s*\(', content) for fn in random_fns)
         has_seed = 'set.seed' in content
         if has_random and not has_seed:
             self.issues['major'].append({

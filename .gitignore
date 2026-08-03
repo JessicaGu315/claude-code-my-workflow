@@ -82,6 +82,17 @@ quality_reports/diagnoses/*
 # R analysis outputs (generated artifacts; keep scripts, ignore outputs)
 scripts/R/_outputs/
 
+# Python analysis outputs (generated artifacts; keep scripts/notebooks, ignore outputs)
+scripts/python/_outputs/
+
+# Raw data (large / Reddit-ToS-sensitive; never commit — see scripts/R/01_load.R)
+data/raw/*
+!data/raw/.gitkeep
+
+# Processed/intermediate data (derived from raw; regenerable, not committed)
+data/processed/*
+!data/processed/.gitkeep
+
 # Output artifacts — uncomment lines below based on your preference
 # *.rds
 # output/**/*.rds

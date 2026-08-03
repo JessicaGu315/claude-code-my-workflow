@@ -312,6 +312,86 @@ Three flagship general-interest political-science journals. The `paper_type` tax
 
 ---
 
+## Marketing & Management Science (INFORMS)
+
+> **Disclosure policies (verified live 2026-07-24, not from training-data memory).** Both journals mandate post-acceptance data/code disclosure. **Marketing Science**: since a 2013 editorial policy, authors must submit data and estimation code on acceptance; the journal posts these for replication; proprietary data under NDA may be disguised (noise/multipliers added) or simulated, disclosed in the cover letter. **Management Science**: adopted a Code and Data Disclosure Policy in 2019, reinforced by a 2025 "Reinforcing Research Transparency" editorial; uniquely, authors must also complete a project page at **ascollected.org** *at submission* disclosing author contributions and data provenance, with the URL given in the submission. Run [`/replication-package`](../skills/replication-package/SKILL.md) (gated on [`/audit-reproducibility`](../skills/audit-reproducibility/SKILL.md)) before submission to either journal; for restricted/proprietary data, follow [`confidential-data.md`](../rules/confidential-data.md) and plan for a disguised/simulated-data deposit.
+
+### Marketing Science (MKTSCI)
+
+**Short name:** `MKTSCI`
+
+**Focus.** Publishes quantitative marketing research — historically strongest in mathematical/structural modeling of firm and consumer behavior, but also accepts empirical papers with significant findings and behavioral work that informs modeling. A "Frontiers" section covers applied problems of practitioner significance.
+
+**Bar.** Desk-reject risk centers on poor journal fit or a design judged unlikely to reach acceptable quality within a bounded number of review rounds. Values originality and accessible, simple ideas over technical complexity for its own sake — "good ideas are often simple." Mandatory post-acceptance data/code disclosure (posted on the journal's website for replication).
+
+**Domain-referee adjustments.**
+- Contribution 30 → 35 ("why does this matter for firms/platforms" is a load-bearing question)
+- Substance 20 → 25 (mechanism/modeling contribution valued even in empirical papers)
+- External validity 15 → 20 (managerial generalizability across firms/platforms)
+- Fit 10 → 5 (broad scope: structural, empirical, and behavioral work all fit)
+
+**Methods-referee adjustments.**
+- Identification 35 → 35 (unchanged — rigor expected, not QJE-level obsession)
+- Replication 5 → 15 (mandatory post-acceptance public data/code disclosure is stricter than baseline)
+- If paper type is `structural`: Model spec 20 → 30, Parameter ID 30 → 35 (the journal's historical core strength)
+
+**Typical concerns.**
+- "What is the managerial implication — would a platform or firm actually act on this finding?"
+- "Is the identification credible, or is this another observational DiD without a serious threats-to-validity discussion?"
+- "Does the paper measure the marketing construct (engagement, attention, loyalty) validly, or is it a noisy proxy?"
+- "Is there a modeling or mechanism contribution, or is this purely descriptive/reduced-form?"
+- "If the data is proprietary, has the author planned the disguised/simulated-data deposit the replication policy requires?"
+
+**Referee-pool weights.**
+- STRUCTURAL: 0.25
+- CREDIBILITY: 0.20
+- MEASUREMENT: 0.20
+- POLICY: 0.20
+- THEORY: 0.10
+- SKEPTIC: 0.05
+
+**Table format override.** Color figures render in color online but convert to grayscale in print unless the author pays a fee — design figures to stay legible in black-and-white. No house rule against significance stars found in the submission guidelines; conventional stars (`*`/`**`/`***`) are commonly used in empirical marketing tables.
+
+---
+
+### Management Science (MGMTSCI)
+
+**Short name:** `MGMTSCI`
+
+**Focus.** General-interest management journal spanning Marketing, Information Systems, Strategy, Operations, and Organizations departments. Increasingly a home for platform/digital-economy causal-inference work — which department reviews the submission (e.g., Marketing vs. Information Systems) shapes referee expectations more than the journal's overall profile does.
+
+**Bar.** Mandatory Code and Data Disclosure Policy (2019, reinforced 2025) — replication material sufficient for the paper's essential content, not necessarily every element. A completed `ascollected.org` project page (author contributions + data provenance) is required *at submission*, not just acceptance. Exceptions/delays are possible via department-editor discretion weighing transparency against blocking an important paper.
+
+**Domain-referee adjustments.**
+- Contribution 30 → 30 (unchanged — broad multidisciplinary bar)
+- Lit positioning 25 → 20 (spans multiple departments' literatures; deep single-subfield positioning matters less than at a specialist journal)
+- External validity 15 → 25 (multidisciplinary readership expects the finding to generalize beyond one platform/context)
+- Fit 10 → 10 (unchanged; but "fit" here also means *which department*, an organizational concern worth flagging explicitly)
+
+**Methods-referee adjustments.**
+- Identification 35 → 40 (the 2025 transparency editorial signals a raised credibility bar)
+- Replication 5 → 15 (mandatory disclosure policy plus the submission-time `ascollected.org` page)
+- Robustness 15 → 15 (unchanged)
+
+**Typical concerns.**
+- "Which department is this really for, and does it speak to that department's specific literature?"
+- "Is the staggered-adoption / parallel-trends identification argument airtight given the journal's recent transparency push?"
+- "Has the `ascollected.org` project page been completed, disclosing data provenance and author contributions?"
+- "Does the finding generalize beyond one platform (Reddit) to the broader digital-platform-governance question this journal's readers care about?"
+- "Is the effect size managerially meaningful, not just statistically significant?"
+
+**Referee-pool weights.**
+- CREDIBILITY: 0.30
+- MEASUREMENT: 0.20
+- POLICY: 0.20
+- STRUCTURAL: 0.10
+- THEORY: 0.10
+- SKEPTIC: 0.10
+
+**Table format override.** No explicit style rule found in the submission guidelines; conventional significance-star tables are commonly used. Mandatory: the `ascollected.org` project-page URL must be disclosed at submission.
+
+---
+
 ## Field adaptation
 
 The five profiles above are econ-specific. The **pipeline is field-agnostic** — nothing in `editor.md`, `domain-referee.md`, or `methods-referee.md` hard-codes economics. What varies by field is the journal profile.

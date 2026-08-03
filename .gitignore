@@ -82,6 +82,25 @@ quality_reports/diagnoses/*
 # R analysis outputs (generated artifacts; keep scripts, ignore outputs)
 scripts/R/_outputs/
 
+# Python analysis outputs (generated artifacts; keep scripts/notebooks, ignore outputs)
+scripts/python/_outputs/
+
+# Raw data (large / Reddit-ToS-sensitive; never commit — see scripts/R/01_load.R)
+data/raw/*
+!data/raw/.gitkeep
+
+# Processed/intermediate data (derived from raw; regenerable, not committed)
+data/processed/*
+!data/processed/.gitkeep
+
+# Constructed outcome panel — large, Reddit-derived, regenerable via
+# scripts/python/build_outcome_panel.py; never commit. Explicit (not covered by
+# data/raw/* or data/processed/* since it lives at data/ root). Kept case-safe
+# on purpose: the `Data/*` rule below only matches this on case-insensitive
+# filesystems (Windows/macOS default), not on case-sensitive ones (Linux CI).
+data/outcome_panel.csv
+data/outcome_panel_full.csv
+
 # Project data — large raw panel file, local-only (see Data/README.md for provenance/schema)
 Data/*
 !Data/README.md

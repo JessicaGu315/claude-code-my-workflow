@@ -2,7 +2,7 @@
 
 Short reference cards naming each discipline's dominant paper-type frequencies, top journals, preregistration norms, and method conventions. Read by `/research-ideation`, `/interview-me`, `/preregister`, and the `editor` agent (in `/review-paper --peer`) when the user gives a `paper_type` or domain hint without specifying a target journal.
 
-**Scope.** v1.8.0 ships two cards: **economics** and **political science**. Other social sciences (psychology, sociology, public health) are deferred to a later release. To add your own discipline, copy a card section, fill the four fields (paper-type frequencies, journals, preregistration norms, method conventions), and reference the new short-name from `journal-profiles.md` and `methods-referee.md`.
+**Scope.** Ships with **economics**, **marketing / management science**, and **political science** cards. Other social sciences (psychology, sociology, public health) are deferred to a later release. To add your own discipline, copy a card section, fill the four fields (paper-type frequencies, journals, preregistration norms, method conventions), and reference the new short-name from `journal-profiles.md` and `methods-referee.md`.
 
 **Maintenance.** When you add a journal profile to `journal-profiles.md`, cross-reference it here. When you add a paper type to `methods-referee.md`, cross-reference it here.
 
@@ -34,6 +34,34 @@ Short reference cards naming each discipline's dominant paper-type frequencies, 
 - Code: R, Stata, Python, Julia all accepted; replication packages must be self-contained and deterministic (`set.seed`).
 
 **Cross-references.** `methods-referee.md` paper types: reduced-form, structural, theory+empirics, descriptive, formal-theory. `journal-profiles.md`: AER, QJE, JPE, ECMA, ReStud.
+
+---
+
+## Marketing / Management Science (`marketing`)
+
+**Paper-type frequencies (rough share of empirical work in Marketing Science / Management Science).**
+
+| Type | Share | Notes |
+|---|---|---|
+| Reduced-form | ~45% | DiD, IV, RD, event study on field/platform data — increasingly the dominant empirical mode, especially for digital-platform studies. |
+| Structural | ~30% | Demand estimation, discrete-choice, dynamic structural models — Marketing Science's historical core strength. |
+| Theory + empirics | ~15% | Formal/analytical model with an empirical or experimental test of its predictions. |
+| Descriptive/measurement | ~10% | Construct validation, new-measure introduction (e.g., engagement/attention metrics), platform-description papers. |
+
+**Dominant journals (shipped in `journal-profiles.md`).** Marketing Science (MKTSCI), Management Science (MGMTSCI). Adjacent outlets: Journal of Marketing Research (JMR), Journal of Consumer Research (JCR) — not yet profiled here.
+
+**Preregistration norms.**
+- **Lab/survey experiments:** OSF or AsPredicted increasingly expected, not yet uniformly mandatory.
+- **Field experiments / platform A/B tests:** norms vary by firm partnership; OSF preregistration is best practice but not a hard submission requirement at either journal.
+- **Observational/quasi-experimental** (e.g., staggered DiD on a platform policy change): preregistration is uncommon; the credibility burden instead falls on the identification argument and mandatory data/code disclosure (post-acceptance at Marketing Science; at-submission via `ascollected.org` plus post-acceptance at Management Science).
+
+**Method conventions.**
+- Significance stars: conventionally used (`*`/`**`/`***`); no AEA-style ban found in either journal's submission guidelines.
+- Standard-error reporting: clustered SEs at the unit of treatment assignment (e.g., subreddit or platform-community level) expected for panel/DiD designs.
+- Replication: Marketing Science posts author-submitted data/code publicly on acceptance (disguised/simulated data allowed under NDA); Management Science requires both a submission-time `ascollected.org` disclosure page and post-acceptance code/data deposit.
+- Code: R, Python, and Stata all common; Python usage is rising for platform/text-as-data and causal-ML work.
+
+**Cross-references.** `methods-referee.md` paper types: reduced-form, structural, theory+empirics, descriptive (reuses the existing econ taxonomy — no new paper types needed). `journal-profiles.md`: MKTSCI, MGMTSCI.
 
 ---
 

@@ -60,10 +60,12 @@ Save to `quality_reports/merges/YYYY-MM-DD_[branch-name].md`.
 
 ## Tolerance Thresholds (Research)
 
-<!-- Customize for your domain -->
+Mirrors `replication-protocol.md` Phase 3 exactly — that file is the source of truth; this table exists only so the quality-gate rubric doesn't need a separate lookup. If you change one, change both.
 
 | Quantity | Tolerance | Rationale |
 |----------|-----------|-----------|
-| Point estimates | [e.g., 1e-6] | [Numerical precision] |
-| Standard errors | [e.g., 1e-4] | [MC variability] |
-| Coverage rates | [e.g., +/- 0.01] | [MC with B reps] |
+| Integers (N, counts) | Exact match | No reason for any difference |
+| Point estimates | < 0.01 | Rounding in paper display |
+| Standard errors | < 0.05 | Bootstrap/clustering variation |
+| P-values | Same significance level | Exact p may differ slightly |
+| Percentages | < 0.1pp | Display rounding |

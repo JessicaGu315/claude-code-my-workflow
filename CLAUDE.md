@@ -124,10 +124,12 @@ Not used in this project (no Quarto slides).
 
 ## Current Project State
 
+*(Last synced with `scripts/R/_outputs/did_credibility_verdict.md` and repo history: 2026-08-11.)*
+
 | Stage | Status | Notes |
 | --- | --- | --- |
-| Research spec | Not started | Next step: `/interview-me` — RQ, treatment-timing definition, outcome variables, data source |
-| Data | Not started | ~1700 treated subreddits, staggered AI-ban adoption |
-| Analysis (`scripts/R/00_run_all.R` … `05_figures.R`) | Not started | Estimator: Callaway–Sant'Anna doubly-robust via `/did-event-study` |
+| Research spec | Done (2026-07-25) | `quality_reports/research_spec_reddit_ai_ban.md` via `/interview-me`; hypothesis is heterogeneous/sign-varying by subreddit type, not a single-sign ATE |
+| Data | Done, cleaned | 1,238 treated subreddits (primary-analysis count after sample-window exclusions; 1,329 is the full clean treated count pre-exclusion, 1,782 raw) |
+| Analysis (`scripts/R/00_run_all.R` … `05_figures.R`) | Primary run done; **identification blocked** | Callaway–Sant'Anna via `/did-event-study`; pooled ATT on primary panel is a null result. Pre-trend violation survives 9 robustness checks + 3 identification strategies (shift-share ×2 designs, FHS) — all fail downstream checks as of 2026-08-10. See `did_credibility_verdict.md` before citing any point estimate as a finding |
 | Manuscript | Not started | Target journals: Marketing Science, Management Science |
 | Replication package | Not started | Via `/replication-package`, gated on `/audit-reproducibility` |

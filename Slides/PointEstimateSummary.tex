@@ -1,0 +1,235 @@
+% =============================================================================
+% PointEstimateSummary.tex — Sample summary stats + DiD point estimate
+% (Reddit AI-Ban Policy: Causal Effects on User Engagement)
+%
+% Uses the project's shared Preambles/header.tex palette + Beamer color setup.
+% Compile with: /compile-latex PointEstimateSummary
+% Or manually:  cd Slides && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode PointEstimateSummary.tex
+%
+% Content mirrors quality_reports/advisor_briefing_2026-08-06_summary-stats-and-point-estimate.md.
+% =============================================================================
+
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{array}
+\input{header}
+
+\title{Sample Summary \& DiD Point Estimate}
+\subtitle{Reddit AI-Ban Policy: Causal Effects on User Engagement}
+\author{Jessica Gu}
+\institute{University of Illinois Urbana-Champaign}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Sample Composition}
+Original (primary) analysis window --- \key{2022-12 to 2025-02}, 27 months.
+
+\vspace{0.6em}
+\begin{columns}[T]
+  \begin{column}{0.32\textwidth}
+    \centering
+    {\Large\textcolor{primary-blue}{\textbf{1{,}043}}}\\
+    \small treated subreddits
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \centering
+    {\Large\textcolor{primary-blue}{\textbf{3{,}478}}}\\
+    \small control subreddits
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \centering
+    {\Large\textcolor{primary-blue}{\textbf{122{,}067}}}\\
+    \small subreddit-month rows
+  \end{column}
+\end{columns}
+
+\vspace{1em}
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Archetype & Control & Treated \\
+\midrule
+affiliation\_with\_entity & 1{,}622 & 446 \\
+content\_generation & 759 & 249 \\
+learning\_perspective\_broadening & 698 & 191 \\
+social\_support & 260 & 100 \\
+topical\_qa & 139 & 57 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\muted{Balanced panel --- silent subreddit-months filled as true zeros, not missing data.}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Outcome Descriptives}
+\small
+\begin{center}
+\begin{tabular}{llrrr}
+\toprule
+Outcome & Group & N & Mean & Median \\
+\midrule
+unique\_active\_users & control & 93{,}906 & 2{,}408 & 754 \\
+unique\_active\_users & treated & 28{,}161 & 4{,}023 & 858 \\
+n\_posts & control & 93{,}906 & 1{,}043 & 334 \\
+n\_posts & treated & 28{,}161 & 1{,}489 & 380 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.8em}
+\begin{center}
+\begin{tabular}{llrrr}
+\toprule
+Outcome & Period (treated only) & N & Mean & Median \\
+\midrule
+unique\_active\_users & pre-ban & 14{,}401 & 2{,}870 & 615 \\
+unique\_active\_users & post-ban & 13{,}760 & 5{,}229 & 1{,}203 \\
+n\_posts & pre-ban & 14{,}401 & 1{,}065 & 298 \\
+n\_posts & post-ban & 13{,}760 & 1{,}934 & 477 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.6em}
+\muted{Raw pre/post means, NOT the causal estimate --- no counterfactual, confounded
+with cohort composition and calendar time. Point estimate is next slide.}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Point Estimate --- Callaway--Sant'Anna Overall ATT}
+Doubly-robust \texttt{att\_gt} (\texttt{xformla = age\_years + over18}, not-yet-treated
+controls, 1{,}000 bootstrap iterations), aggregated to overall ATT.
+
+\vspace{0.6em}
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Outcome (pooled) & ATT & SE & 95\% CI \\
+\midrule
+unique\_active\_users & \bad{$-$59.2} & 155.9 & [$-$364.8, 246.5] \\
+n\_posts & 40.7 & 120.8 & [$-$196.0, 277.4] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{1em}
+\begin{center}
+\good{\Large Pooled: essentially a null result on both primary outcomes.}
+\end{center}
+
+\vspace{0.6em}
+\muted{One archetype-level exception: \texttt{content\_generation} $\times$
+\texttt{n\_posts} --- ATT = 178.1, CI [49.8, 306.3], excludes 0 (next slide).}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Event Study --- Pooled, \texttt{unique\_active\_users}}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{../scripts/R/_outputs/figures/event_study_pooled__unique_active_users.png}
+\end{center}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Archetype Breakdown}
+\small
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Archetype $\times$ Outcome & ATT & SE & 95\% CI \\
+\midrule
+affiliation\_with\_entity $\times$ n\_posts & 108.1 & 55.4 & [$-$0.4, 216.7] \\
+\key{content\_generation $\times$ n\_posts} & \key{178.1} & 65.4 & \key{[49.8, 306.3]} \\
+learning\_perspective\_broadening $\times$ n\_posts & $-$302.7 & 651.0 & [$-$1578.6, 973.2] \\
+social\_support $\times$ n\_posts & 154.9 & 139.9 & [$-$119.2, 429.1] \\
+topical\_qa $\times$ n\_posts & $-$28.0 & 82.3 & [$-$189.3, 133.4] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.8em}
+\muted{Only \texttt{content\_generation} excludes 0 --- more posting after the ban,
+concentrated in the AI-content-generation archetype. Consistent with the pattern already
+flagged in the 2026-08-04 briefing.}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Robustness: Longer Pre-Period Window}
+Primary window starts \texttt{2022-12}. Does the pattern survive starting 6 months
+earlier (\texttt{2022-06}, this session's diagnostic window)? Point estimates only ---
+no HonestDiD/Wald re-check this pass.
+
+\vspace{0.6em}
+\footnotesize
+\begin{center}
+\begin{tabular}{llrr}
+\toprule
+Outcome & Group & Primary (\texttt{2022-12}) & Extended (\texttt{2022-06}) \\
+\midrule
+unique\_active\_users & pooled & $-$59.2 & $-$35.1 \\
+n\_posts & pooled & 40.7 & 90.5 \\
+n\_posts & affiliation\_with\_entity & 108.1 & 193.2 \\
+\key{n\_posts} & \key{content\_generation} & \key{178.1} & \key{155.0} \\
+n\_posts & learning\_perspective\_broadening & $-$302.7 & $-$397.7 \\
+n\_posts & social\_support & 154.9 & 518.9 \\
+n\_posts & topical\_qa & $-$28.0 & $-$47.4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.8em}
+\begin{center}
+\small\good{Pattern holds --- pooled stays null, \texttt{content\_generation} $\times$
+\texttt{n\_posts} stays the one cell excluding 0 under the longer pre-period.}
+\end{center}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{The Caveat This Table Needs}
+\bad{\textbf{Pre-trend Wald test rejects joint parallel trends at $p\approx 0$}} ---
+pooled and every archetype large enough to test.
+
+\vspace{0.6em}
+\begin{itemize}
+  \item Already raised in 3 prior briefings (2026-07-28, 2026-08-04 $\times$2) and logged
+        in full in \texttt{did\_credibility\_verdict.md}
+  \item \textbf{9 robustness checks + 2 full IV strategies} (shift-share,
+        Freyaldenhoven--Hansen--Shapiro 2019) tried since --- none resolves it
+  \item Most recent (2026-08-06): FHS auxiliary covariate passed the relevance bar but
+        failed the same-confound requirement, including archetype-specific re-check
+  \item \textbf{Not repeated here} --- this deck is the ``what does the point estimate
+        look like'' request, set apart from that investigation per instruction
+\end{itemize}
+
+\vspace{0.8em}
+\begin{center}
+\bad{\Large Read the point estimate as descriptive, not yet causal.}
+\end{center}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{For Discussion}
+\begin{itemize}
+  \item[\textcolor{primary-blue}{$\bullet$}] Point estimate as requested: pooled null on
+        both primary outcomes, one positive archetype signal
+        (\texttt{content\_generation} $\times$ \texttt{n\_posts})
+  \item[\textcolor{primary-blue}{$\bullet$}] Pre-trends caveat unchanged from prior
+        briefings --- carried forward, not a new finding
+  \item[\textcolor{primary-gold}{$\bullet$}] Your call: keep pushing identification (IV,
+        reframing) per open items in the 2026-08-04 briefings, or pause to discuss
+        direction before more implementation time
+\end{itemize}
+
+\vspace{1em}
+{\footnotesize\muted{Full narrative: \texttt{quality\_reports/advisor\_briefing\_2026-08-06\_%
+summary-stats-and-point-estimate.md} \\
+Script: \texttt{scripts/R/summary\_statistics.R} \quad
+Point-estimate source: \texttt{scripts/R/\_outputs/att\_summary\_table.csv}}}
+\end{frame}
+
+\end{document}

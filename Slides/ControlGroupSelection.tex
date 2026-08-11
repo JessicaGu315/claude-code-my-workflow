@@ -1,0 +1,271 @@
+% =============================================================================
+% ControlGroupSelection.tex — How the control group is selected
+% (Reddit AI-Ban Policy: Causal Effects on User Engagement)
+%
+% Uses the project's shared Preambles/header.tex palette + Beamer color setup.
+% Compile with: /compile-latex ControlGroupSelection
+% Or manually:  cd Slides && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode ControlGroupSelection.tex
+%
+% Content mirrors quality_reports/control_group_construction.md.
+% =============================================================================
+
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{array}
+\input{header}
+
+\title{How the Control Group Is Selected}
+\subtitle{Reddit AI-Ban Policy: Causal Effects on User Engagement}
+\author{Jessica Gu}
+\institute{University of Illinois Urbana-Champaign}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Two Different ``Control Groups''}
+Easy to conflate --- they answer different questions.
+
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Primary design: estimation pool}
+      The full, plausibility-screened candidate pool. No hard match ---
+      \texttt{xformla} covariates inside \texttt{did::att\_gt(..., est\_method="dr")}
+      do the balancing per treatment cohort.
+
+      \vspace{0.4em}
+      \muted{Why: a fixed match doesn't compose with staggered timing --- the
+      comparison set changes with every cohort's own treatment date.}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Robustness \& download list}
+      A smaller, hard-matched set of \key{3,978} controls: exact match on
+      Topic, K=3 nearest neighbor on covariates. Also the practical download
+      list.
+
+      \vspace{0.4em}
+      \muted{Why: the full candidate pool is \(\sim\)3.49TB --- not feasible
+      to download on the researcher's timeline.}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Step 1 --- Defining the Candidate Pool}
+Start from the full torrent universe, remove what can't be used.
+
+\begin{center}
+% Diagram: candidate-pool funnel (top to bottom subtraction chain)
+% Coordinates: (x, y), boxes 9cm wide, 1.1cm tall, centered at x=0
+%   Full universe    at (0, 4.8)
+%   minus treated     at (0, 3.3)
+%   minus not_found   at (0, 1.8)
+%   Candidate pool    at (0, 0.3)
+\begin{tikzpicture}[scale=0.85, every node/.style={scale=0.85}]
+  \node[draw=primary-blue, fill=light-bg, minimum width=9.4cm, minimum height=1.1cm,
+        align=center, font=\normalsize] (universe) at (0,4.8)
+        {Full torrent universe (Watchful1 / academictorrents) \hfill \textbf{40{,}101}};
+
+  \node[draw=negative, dashed, fill=white, minimum width=9.4cm, minimum height=1.0cm,
+        align=center, font=\normalsize] (minus1) at (0,3.3)
+        {Subtract: treated subreddits \hfill \textcolor{negative}{\textbf{$-$1{,}329}}};
+
+  \node[draw=negative, dashed, fill=white, minimum width=9.4cm, minimum height=1.0cm,
+        align=center, font=\normalsize] (minus2) at (0,1.8)
+        {Subtract: no usable metadata (\texttt{not\_found}, 10.7\%) \hfill \textcolor{negative}{\textbf{$-$4{,}283}}};
+
+  \node[draw=positive, fill=light-bg, minimum width=9.4cm, minimum height=1.1cm,
+        align=center, font=\normalsize] (final) at (0,0.3)
+        {\textbf{Candidate control pool} (after plausibility screen) \hfill \textcolor{positive}{\textbf{$\approx$34{,}500}}};
+
+  \draw[observed-edge] (universe) -- (minus1);
+  \draw[observed-edge] (minus1) -- (minus2);
+  \draw[observed-edge] (minus2) -- (final);
+\end{tikzpicture}
+\end{center}
+
+\muted{Same source as treated units --- avoids a data-quality confound between groups.}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Step 2 --- The Symmetry Principle}
+\key{Screen the control pool only for traits absent from the treated group} ---
+don't screen out what treated subreddits themselves have.
+
+\vspace{0.5em}
+\begin{center}
+\small
+\begin{tabular}{lccl}
+\toprule
+Screen & Share, whole pool & Share, treated & Decision \\
+\midrule
+\texttt{subreddit\_type=="user"} & 0.7\% & 0\% & \bad{Exclude} \\
+\texttt{quarantine==TRUE} & 0.1\% & 0\% & \bad{Exclude} \\
+\texttt{subreddit\_type=="restricted"} & 5.2\% & 0.75\% & \good{Keep + covariate} \\
+\texttt{over18==TRUE} & 17.4\% & 22.5\% & \good{Keep + covariate} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.6em}
+\muted{NSFW is \emph{more} common among treated than the general pool ---
+screening it out would be the imbalance, not the fix.}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Step 3 --- What the Matching Runs On}
+Two established taxonomies, embedding-classified on \texttt{title} +
+\texttt{public\_description} (\texttt{all-MiniLM-L6-v2}, zero manual labels,
+zero API cost) --- feed both the estimator's \texttt{xformla} and the
+nearest-neighbor match.
+
+\vspace{0.5em}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{\textcolor{primary-blue}{28}} Topic categories &
+\textbf{\textcolor{primary-blue}{5}} Community Archetypes &
+\textbf{\textcolor{primary-blue}{1}} \texttt{ai\_reliant} score \\
+\midrule
+Fiesler et al.\ (2018). Full-coverage forced label. \key{Exact-match constraint} in the K=3 match. &
+Prinster, Smith, Tan \& Keegan (2024). Similarity scores, not a hard label. \key{Matching covariates}. &
+Project-specific --- no established taxonomy for ``core purpose is AI-generated content.'' Also a matching covariate. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Step 4 --- Exact-Match + K=3 Nearest Neighbor}
+Within each Topic category, find the 3 closest controls on 10 standardized covariates.
+
+\begin{center}
+% Diagram: one treated node fans out to its 3 nearest controls within the same Topic.
+% Coordinates: (x, y)
+%   Treated  at (0, 0)      -- left, treated subreddit
+%   Control1 at (5.5, 1.3)  -- nearest match #1
+%   Control2 at (5.5, 0)    -- nearest match #2
+%   Control3 at (5.5, -1.3) -- nearest match #3
+\begin{tikzpicture}[scale=0.85, every node/.style={scale=0.85}]
+  \node[draw=primary-blue, fill=light-bg, minimum width=3.6cm, minimum height=1.1cm,
+        align=center, font=\small] (t) at (0,0) {\textbf{Treated subreddit}\\Topic: Gaming};
+
+  \node[draw=primary-gold, fill=white, minimum width=3.6cm, minimum height=0.9cm,
+        align=center, font=\footnotesize] (c1) at (5.5,1.3) {Nearest control \#1\\Topic: Gaming};
+  \node[draw=primary-gold, fill=white, minimum width=3.6cm, minimum height=0.9cm,
+        align=center, font=\footnotesize] (c2) at (5.5,0) {Nearest control \#2\\Topic: Gaming};
+  \node[draw=primary-gold, fill=white, minimum width=3.6cm, minimum height=0.9cm,
+        align=center, font=\footnotesize] (c3) at (5.5,-1.3) {Nearest control \#3\\Topic: Gaming};
+
+  \draw[observed-edge] (t) -- (c1) node[midway, above] {\tiny rank 1};
+  \draw[observed-edge] (t) -- (c2) node[midway, above] {\tiny rank 2};
+  \draw[observed-edge] (t) -- (c3) node[midway, below] {\tiny rank 3};
+\end{tikzpicture}
+\end{center}
+
+\begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \footnotesize
+    \textbf{Constraint:} exact match on Topic (28-cat) --- a control can only
+    match treated units in its own category.\\[0.2em]
+    \textbf{Distance:} 10 z-scored covariates --- 5 archetype sims,
+    \texttt{ai\_reliant} sim, age, \texttt{over18}, restricted, log(bytes).
+  \end{column}
+  \begin{column}{0.5\textwidth}
+    \footnotesize
+    \textbf{Sampling:} without replacement, deterministic order (sorted by
+    name) --- reproducible on re-run.\\[0.2em]
+    \textbf{K:} 3 control matches per treated subreddit --- chosen over
+    K=1 / K=5.
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Why This Design: Three Attempts Failed First}
+Size-budgeted stratification fights itself when strata are numerous and unit
+sizes are heavy-tailed.
+
+\vspace{0.5em}
+\begin{center}
+\begin{tabular}{cp{6cm}l}
+\toprule
+& \textbf{Approach} & \textbf{Outcome} \\
+\midrule
+v1 & Count-budgeted, 140 cells (Topic $\times$ Archetype) & \bad{Overshot 7.7$\times$} \\
+v2 & GB-budgeted, same 140 cells & \bad{Overshot \emph{and} corrupted balance} \\
+v3 & GB-budgeted, coarser 28 cells (Topic only) & \bad{Hit size, Topic balance noisy} \\
+\textbf{v4} & \textbf{Exact-Topic-match + K=3 nearest neighbor, no budget} & \good{Landed --- size measured, not targeted} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.6em}
+\muted{Exact-match on the highest-priority axis sidesteps granularity tuning entirely.}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Result: Balance Achieved, Size Measured}
+\begin{columns}[T]
+  \begin{column}{0.32\textwidth}
+    \centering
+    {\Large\textcolor{primary-blue}{\textbf{3{,}978}}}\\
+    \small unique control subreddits
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \centering
+    {\Large\textcolor{primary-blue}{\textbf{518.5GB}}}\\
+    \small control download size
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \centering
+    {\Large\textcolor{primary-blue}{\textbf{843GB}}}\\
+    \small combined w/ 1{,}329 treated --- 21\% of the full torrent
+  \end{column}
+\end{columns}
+
+\vspace{1.2em}
+\begin{center}
+% Diagram: two horizontal balance bars, full width = 8cm = "no gap / perfect balance"
+% Coordinates: bars start at x=3.2 (after label), y=1.0 (Topic) and y=0 (Archetype)
+\begin{tikzpicture}[scale=1.0, every node/.style={scale=1.0}]
+  \node[anchor=east, font=\small] at (3.0,1.0) {Topic balance};
+  \draw[draw=neutral!40, fill=neutral!15, rounded corners=1pt] (3.2,0.8) rectangle (11.2,1.2);
+  \draw[draw=positive, fill=positive] (3.2,0.8) rectangle (11.2,1.2);
+  \node[anchor=west, font=\small] at (11.4,1.0) {\textcolor{positive}{\textbf{1.00$\times$ exact}}};
+
+  \node[anchor=east, font=\small] at (3.0,0.0) {Archetype balance};
+  \draw[draw=neutral!40, fill=neutral!15, rounded corners=1pt] (3.2,-0.2) rectangle (11.2,0.2);
+  \draw[draw=primary-gold, fill=primary-gold] (3.2,-0.2) rectangle (10.2,0.2);
+  \node[anchor=west, font=\small] at (11.4,0.0) {\textcolor{primary-gold}{\textbf{$-$4.9pp max gap}}};
+\end{tikzpicture}
+\end{center}
+
+\muted{No Archetype category flagged at the $>$2$\times$ ratio / $>$5pp gap thresholds.}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+\begin{frame}{Status \& Open Items}
+\begin{itemize}
+  \item[\textcolor{positive}{$\bullet$}] \textbf{Download list finalized} --- 3{,}978 controls + 1{,}329 treated
+        $\rightarrow$ \texttt{aria2c} on the Illinois Campus Cluster
+  \item[\textcolor{positive}{$\bullet$}] \textbf{Screening \& taxonomy resolved} --- symmetry principle,
+        Topic + Archetype + \texttt{ai\_reliant} scores
+  \item[\textcolor{primary-gold}{$\bullet$}] \textbf{Not yet confirmed as the paper's robustness-check spec} ---
+        currently just the practical download-scoping device
+  \item[\textcolor{primary-gold}{$\bullet$}] \textbf{\texttt{log(bytes)} is a temporary size proxy} --- re-run the
+        match with the real baseline-window covariate once downloaded
+\end{itemize}
+
+\vspace{1em}
+\muted{Full narrative: \texttt{quality\_reports/control\_group\_construction.md} \\
+Scripts: \texttt{scripts/python/match\_control\_to\_treated.py},
+\texttt{build\_aria2\_select\_file.py}}
+\end{frame}
+
+\end{document}

@@ -49,7 +49,7 @@ The testable prediction is not a single-sign average treatment effect, but a sig
   - Treatment: AI-content-ban rule adoption date, from subreddit rules-page rule-creation timestamps.
   - Primary outcomes: post volume, unique active users.
   - Secondary/robustness outcome: comment volume.
-- **Sample:** ~1,700 treated subreddits (plus not-yet-treated/never-treated controls), December 2022 – February 2025. Window starts at ChatGPT's public launch to avoid left-censoring early-adopting subreddits' pre-treatment period, and to capture the full staggered adoption curve rather than clipping its front end.
+- **Sample:** 1,329 treated subreddits (plus not-yet-treated/never-treated controls), December 2022 – February 2025. Window starts at ChatGPT's public launch to avoid left-censoring early-adopting subreddits' pre-treatment period, and to capture the full staggered adoption curve rather than clipping its front end. *(Corrected 2026-07-26 from an earlier ~1,700/1,777 estimate — a data-audit found the raw treatment-timing file had not actually excluded 453 migration-artifact rows dated 2022-05-19 as intended; see `scripts/R/audit_treatment_and_metadata.R` and `data/processed/treatment_timing_clean.csv`.)*
 
 ## Expected Results
 
@@ -57,7 +57,7 @@ Heterogeneous, sign-varying effects by subreddit type: an engagement *increase* 
 
 ## Contribution
 
-This paper extends the Stack Exchange AI-ban literature (Ma et al. 2026; Borwankar et al., forthcoming; Wang & Zheng 2024) to a structurally different platform — social/community-based rather than Q&A/reputation-based — to test whether the same quality-vs-volume mechanisms generalize outside a knowledge-market setting. It substitutes an engagement outcome (post volume, active users) for the prior literature's quality/answer-efficiency outcomes, and exploits subreddit-type heterogeneity at substantially larger scale (~1,700 subreddits) than the single-platform Q&A studies, allowing the heterogeneity itself — rather than an average effect — to be the paper's central empirical claim. The policy implication (platform-wide mandate vs. community-level self-governance of AI content) is an open question pending results.
+This paper extends the Stack Exchange AI-ban literature (Ma et al. 2026; Borwankar et al., forthcoming; Wang & Zheng 2024) to a structurally different platform — social/community-based rather than Q&A/reputation-based — to test whether the same quality-vs-volume mechanisms generalize outside a knowledge-market setting. It substitutes an engagement outcome (post volume, active users) for the prior literature's quality/answer-efficiency outcomes, and exploits subreddit-type heterogeneity at substantially larger scale (1,329 subreddits) than the single-platform Q&A studies, allowing the heterogeneity itself — rather than an average effect — to be the paper's central empirical claim. The policy implication (platform-wide mandate vs. community-level self-governance of AI content) is an open question pending results.
 
 ## Open Questions
 
